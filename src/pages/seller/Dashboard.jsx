@@ -1,21 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-    DollarSign, ShoppingBag, Package, PlusCircle, 
+import {
+    DollarSign, ShoppingBag, Package, PlusCircle,
     TrendingUp, BarChart3, Eye, Edit2, Trash2,
     Package as PackageIcon, Truck, CheckCircle, Clock,
-    ArrowRight, TrendingDown, Users
+    ArrowRight, TrendingDown, Users, MapPin
 } from 'lucide-react';
 import { getSellerOrders, getOrderById } from '../../services/orders';
 import { products } from '../../utils/mockData';
 import ProductUpload from './ProductUpload';
 
 const Dashboard = () => {
-    const [activeTab, setActiveTab] = useState('overview');
+    const [activeTab, setActiveTab] = useState('analysis');
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedOrder, setSelectedOrder] = useState(null);
-    
+
     // Mock seller ID - in real app, get from auth context
     const sellerId = 'seller1';
     const myProducts = products.filter(p => p.sellerId === sellerId);
@@ -60,7 +60,7 @@ const Dashboard = () => {
     });
 
     const topProducts = myProducts.map(product => {
-        const productOrders = orders.filter(order => 
+        const productOrders = orders.filter(order =>
             order.items.some(item => item.name === product.name)
         );
         const totalSold = productOrders.reduce((sum, order) => {
@@ -78,8 +78,7 @@ const Dashboard = () => {
     ];
 
     const tabs = [
-        { id: 'overview', label: 'Overview', icon: <BarChart3 size={18} /> },
-        { id: 'sell', label: 'Sell Product', icon: <PlusCircle size={18} /> },
+        { id: 'sell', label: 'Sale the Product', icon: <PlusCircle size={18} /> },
         { id: 'products', label: 'My Products', icon: <Package size={18} /> },
         { id: 'tracking', label: 'Tracking', icon: <Truck size={18} /> },
         { id: 'analysis', label: 'Analysis', icon: <TrendingUp size={18} /> },
@@ -135,11 +134,10 @@ const Dashboard = () => {
                                     setActiveTab(tab.id);
                                     setSelectedOrder(null);
                                 }}
-                                className={`flex items-center gap-2 px-6 py-4 font-medium text-sm transition-colors whitespace-nowrap ${
-                                    activeTab === tab.id
-                                        ? 'text-terracotta border-b-2 border-terracotta bg-orange-50'
-                                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                                }`}
+                                className={`flex items-center gap-2 px-6 py-4 font-medium text-sm transition-colors whitespace-nowrap ${activeTab === tab.id
+                                    ? 'text-terracotta border-b-2 border-terracotta bg-orange-50'
+                                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                                    }`}
                             >
                                 {tab.icon}
                                 {tab.label}
@@ -150,117 +148,6 @@ const Dashboard = () => {
 
                 {/* Tab Content */}
                 <div className="p-6">
-                    {/* Overview Tab */}
-                    {activeTab === 'overview' && (
-                        <div className="space-y-6">
-                            <div>
-                                <h2 className="text-xl font-bold text-gray-800 mb-4">Recent Orders</h2>
-                                <div className="bg-gray-50 rounded-lg overflow-hidden">
-                                    <div className="overflow-x-auto">
-                                        <table className="w-full text-left text-sm text-gray-600">
-                                            <thead className="bg-gray-100 text-gray-700 uppercase">
-                                                <tr>
-                                                    <th className="px-6 py-3">Order ID</th>
-                                                    <th className="px-6 py-3">Customer</th>
-                                                    <th className="px-6 py-3">Date</th>
-                                                    <th className="px-6 py-3">Status</th>
-                                                    <th className="px-6 py-3">Total</th>
-                                                    <th className="px-6 py-3 text-right">Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {orders.slice(0, 5).map((order) => (
-                                                    <tr key={order.id} className="border-b hover:bg-white">
-                                                        <td className="px-6 py-4 font-medium text-gray-900">{order.id}</td>
-                                                        <td className="px-6 py-4">{order.customerName}</td>
-                                                        <td className="px-6 py-4">{order.date}</td>
-                                                        <td className="px-6 py-4">
-                                                            <span className={`px-2 py-1 rounded-full text-xs font-semibold border ${getStatusColor(order.status)}`}>
-                                                                {order.status}
-                                                            </span>
-                                                        </td>
-                                                        <td className="px-6 py-4 font-semibold">₹{order.total}</td>
-                                                        <td className="px-6 py-4 text-right">
-                                                            <button
-                                                                onClick={() => {
-                                                                    setSelectedOrder(order);
-                                                                    setActiveTab('tracking');
-                                                                }}
-                                                                className="text-terracotta hover:text-orange-600 font-medium text-sm"
-                                                            >
-                                                                Track <ArrowRight className="inline w-4 h-4" />
-                                                            </button>
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                        {orders.length === 0 && (
-                                            <div className="p-8 text-center text-gray-500">
-                                                No orders yet. Start selling to see orders here!
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div className="bg-gray-50 rounded-lg p-6">
-                                    <h3 className="text-lg font-bold text-gray-800 mb-4">Quick Actions</h3>
-                                    <div className="space-y-3">
-                                        <Link
-                                            to="/seller/products/add"
-                                            className="flex items-center justify-between p-4 bg-white rounded-lg hover:bg-orange-50 transition border border-gray-200"
-                                        >
-                                            <div className="flex items-center gap-3">
-                                                <PlusCircle className="text-terracotta" size={20} />
-                                                <span className="font-medium text-gray-800">Add New Product</span>
-                                            </div>
-                                            <ArrowRight className="text-gray-400" size={18} />
-                                        </Link>
-                                        <button
-                                            onClick={() => setActiveTab('products')}
-                                            className="w-full flex items-center justify-between p-4 bg-white rounded-lg hover:bg-orange-50 transition border border-gray-200"
-                                        >
-                                            <div className="flex items-center gap-3">
-                                                <Package className="text-blue-600" size={20} />
-                                                <span className="font-medium text-gray-800">View My Products</span>
-                                            </div>
-                                            <ArrowRight className="text-gray-400" size={18} />
-                                        </button>
-                                        <button
-                                            onClick={() => setActiveTab('analysis')}
-                                            className="w-full flex items-center justify-between p-4 bg-white rounded-lg hover:bg-orange-50 transition border border-gray-200"
-                                        >
-                                            <div className="flex items-center gap-3">
-                                                <TrendingUp className="text-green-600" size={20} />
-                                                <span className="font-medium text-gray-800">View Analytics</span>
-                                            </div>
-                                            <ArrowRight className="text-gray-400" size={18} />
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div className="bg-gray-50 rounded-lg p-6">
-                                    <h3 className="text-lg font-bold text-gray-800 mb-4">Order Status Summary</h3>
-                                    <div className="space-y-3">
-                                        <div className="flex items-center justify-between p-3 bg-white rounded-lg">
-                                            <span className="text-gray-600">Pending</span>
-                                            <span className="font-bold text-yellow-600">{pendingOrders}</span>
-                                        </div>
-                                        <div className="flex items-center justify-between p-3 bg-white rounded-lg">
-                                            <span className="text-gray-600">Shipped</span>
-                                            <span className="font-bold text-purple-600">{shippedOrders}</span>
-                                        </div>
-                                        <div className="flex items-center justify-between p-3 bg-white rounded-lg">
-                                            <span className="text-gray-600">Delivered</span>
-                                            <span className="font-bold text-green-600">{deliveredOrders}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    )}
 
                     {/* Sell Product Tab */}
                     {activeTab === 'sell' && (
@@ -318,11 +205,10 @@ const Dashboard = () => {
                                                     </td>
                                                     <td className="px-6 py-4 font-semibold text-gray-900">₹{product.price}</td>
                                                     <td className="px-6 py-4">
-                                                        <span className={`px-2 py-1 rounded text-xs font-medium ${
-                                                            product.stock > 10 ? 'bg-green-100 text-green-700' : 
-                                                            product.stock > 0 ? 'bg-yellow-100 text-yellow-700' : 
-                                                            'bg-red-100 text-red-700'
-                                                        }`}>
+                                                        <span className={`px-2 py-1 rounded text-xs font-medium ${product.stock > 10 ? 'bg-green-100 text-green-700' :
+                                                            product.stock > 0 ? 'bg-yellow-100 text-yellow-700' :
+                                                                'bg-red-100 text-red-700'
+                                                            }`}>
                                                             {product.stock} units
                                                         </span>
                                                     </td>
@@ -360,7 +246,7 @@ const Dashboard = () => {
                     {activeTab === 'tracking' && (
                         <div>
                             <h2 className="text-xl font-bold text-gray-800 mb-6">Order Tracking</h2>
-                            
+
                             {selectedOrder ? (
                                 <div className="space-y-6">
                                     <button
@@ -446,10 +332,13 @@ const Dashboard = () => {
                                                     <p className="text-gray-800">{selectedOrder.customerName}</p>
                                                 </div>
                                                 <div>
-                                                    <h4 className="text-sm font-medium text-gray-500 mb-1">Shipping Address</h4>
-                                                    <p className="text-gray-800">{selectedOrder.shippingAddress}</p>
+                                                    <h4 className="text-sm font-medium text-gray-500 mb-2">Shipping Address</h4>
+                                                    <div className="flex items-start gap-2 text-gray-800">
+                                                        <MapPin size={18} className="text-terracotta mt-0.5 flex-shrink-0" />
+                                                        <p>{selectedOrder.shippingAddress}</p>
+                                                    </div>
                                                 </div>
-                                                <div>
+                                                <div className="pt-2">
                                                     <h4 className="text-sm font-medium text-gray-500 mb-1">Order Status</h4>
                                                     <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold border ${getStatusColor(selectedOrder.status)}`}>
                                                         {selectedOrder.status}
@@ -602,7 +491,29 @@ const Dashboard = () => {
                             </div>
 
                             <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
-                                <h3 className="text-lg font-bold text-gray-800 mb-4">Demand Insights</h3>
+                                <h3 className="text-lg font-bold text-gray-800 mb-4">Inventory & Product Health</h3>
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    <div className="p-4 bg-orange-50 rounded-lg border border-orange-100">
+                                        <p className="text-xs text-orange-600 font-medium mb-1">Low Stock Alerts</p>
+                                        <p className="text-xl font-bold text-orange-800">
+                                            {myProducts.filter(p => p.stock > 0 && p.stock <= 5).length} Items
+                                        </p>
+                                    </div>
+                                    <div className="p-4 bg-red-50 rounded-lg border border-red-100">
+                                        <p className="text-xs text-red-600 font-medium mb-1">Out of Stock</p>
+                                        <p className="text-xl font-bold text-red-800">
+                                            {myProducts.filter(p => p.stock === 0).length} Items
+                                        </p>
+                                    </div>
+                                    <div className="p-4 bg-blue-50 rounded-lg border border-blue-100">
+                                        <p className="text-xs text-blue-600 font-medium mb-1">Avg. Product Rating</p>
+                                        <p className="text-xl font-bold text-blue-800">4.8 / 5.0</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+                                <h3 className="text-lg font-bold text-gray-800 mb-4">Detailed Demand Insights</h3>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div>
                                         <h4 className="text-sm font-medium text-gray-700 mb-3">High Demand Categories</h4>
@@ -611,20 +522,26 @@ const Dashboard = () => {
                                                 .sort((a, b) => b[1] - a[1])
                                                 .slice(0, 3)
                                                 .map(([category, sales]) => (
-                                                    <div key={category} className="flex items-center justify-between p-2 bg-green-50 rounded">
-                                                        <span className="text-sm text-gray-700">{category}</span>
-                                                        <span className="text-xs font-semibold text-green-700">High Demand</span>
+                                                    <div key={category} className="flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-100">
+                                                        <span className="text-sm text-gray-700 font-medium">{category}</span>
+                                                        <div className="flex flex-col items-end">
+                                                            <span className="text-xs font-bold text-green-700">High Growth</span>
+                                                            <span className="text-[10px] text-green-600">↑ 12% this week</span>
+                                                        </div>
                                                     </div>
                                                 ))}
                                         </div>
                                     </div>
                                     <div>
-                                        <h4 className="text-sm font-medium text-gray-700 mb-3">Product Performance</h4>
+                                        <h4 className="text-sm font-medium text-gray-700 mb-3">Trending Products</h4>
                                         <div className="space-y-2">
                                             {topProducts.slice(0, 3).map((product) => (
-                                                <div key={product.id} className="flex items-center justify-between p-2 bg-blue-50 rounded">
-                                                    <span className="text-sm text-gray-700 truncate">{product.name}</span>
-                                                    <span className="text-xs font-semibold text-blue-700">{product.totalSold} sold</span>
+                                                <div key={product.id} className="flex items-center justify-between p-3 bg-blue-50 rounded-lg border border-blue-100">
+                                                    <span className="text-sm text-gray-700 font-medium truncate max-w-[150px]">{product.name}</span>
+                                                    <div className="flex flex-col items-end">
+                                                        <span className="text-xs font-bold text-blue-700">{product.totalSold} sold</span>
+                                                        <span className="text-[10px] text-blue-600">Hot Product</span>
+                                                    </div>
                                                 </div>
                                             ))}
                                         </div>
