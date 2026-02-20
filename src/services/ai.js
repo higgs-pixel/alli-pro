@@ -51,13 +51,29 @@ export const predictDemand = async (category) => {
     await delay(1200);
     const demand = Math.floor(Math.random() * 100);
     let level = 'Medium';
-    if (demand > 75) level = 'High';
-    if (demand < 30) level = 'Low';
+    let bg = 'bg-yellow-50';
+    let color = 'text-yellow-800';
+    let message = 'Moderate demand expected for this category.';
+    
+    if (demand > 75) {
+        level = 'High';
+        bg = 'bg-green-50';
+        color = 'text-green-800';
+        message = 'High demand expected! Great time to list this product.';
+    } else if (demand < 30) {
+        level = 'Low';
+        bg = 'bg-red-50';
+        color = 'text-red-800';
+        message = 'Lower demand currently. Consider seasonal timing or marketing.';
+    }
 
     return {
         score: demand,
         level: level,
-        trend: demand > 50 ? 'Rising' : 'Stable'
+        trend: demand > 50 ? 'Rising' : 'Stable',
+        bg: bg,
+        color: color,
+        message: message
     };
 };
 

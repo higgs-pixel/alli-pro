@@ -39,7 +39,6 @@ function App() {
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="products" element={<ProductList />} />
         <Route path="products/add" element={<ProductUpload />} />
-        <Route path="products/add" element={<ProductUpload />} />
         <Route path="orders" element={<SellerOrders />} />
         <Route path="assistant" element={<AiAssistant />} />
         {/* Placeholders for now */}
